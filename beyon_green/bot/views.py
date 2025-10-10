@@ -108,8 +108,32 @@ def dialogflow_webhook(request):
     
     # if intent_name == "Default Welcome Intent":
     #     return JsonResponse({"fulfillmentText": "👋 Welcome to Softcodix! How can I help you today?"})
-
-    if intent_name == "LLMQueryIntent":
+    
+    # 🟢 Detect if user wants system installation
+    keywords = ["install", "lagwana", "installation", "system lagwana", "setup", "install karwana"]
+    if any(word in user_query.lower() for word in keywords):
+        print("[Webhook] Detected installation intent — showing form button")
+        google_form_link = "https://forms.gle/bt6YgKBKgkoGgT5p6" # 🔗 replace with your real form link
+        response_payload = {
+            "fulfillmentMessages": [
+                {
+                    "payload": {
+                        "richContent": [[
+                            {
+                                "type": "button",
+                                "icon": {"type": "launch"},
+                                "text": "Fill Installation Form",
+                                "link": google_form_link
+                                
+                            }
+                        ]]
+                    }
+                }
+            ]
+        }
+        return JsonResponse(response_payload)
+    
+    elif intent_name == "LLMQueryIntent":
         reply = smart_query_handler(user_query)
         return JsonResponse({"fulfillmentText": reply})
     
